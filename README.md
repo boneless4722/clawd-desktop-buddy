@@ -2,7 +2,7 @@
 
 A tiny orange pixel critter who lives on top of your windows, walks around, wears hats, and tells you (out loud, with little chiptune noises) when your Claude Code session needs you or is done.
 
-![Clawd's poses and hats](clawd-poses.png)
+![Clawd's poses, hats, magic and time-out](clawd-poses.png)
 
 **Start him:** double-click `clawd.pyw` (no console window). Needs only Python 3 on Windows: nothing to install.
 **Stop him:** right-click him → Quit.
@@ -26,6 +26,31 @@ Right-click → Hats: party hat, beanie, top hat, cap, wizard hat, Santa hat, fl
 
 There is also a **crown**. It belongs to the person who made Clawd, and only them. It's locked to a secret key on their computer, so for everyone else it shows up as *Crown ♛ (owner only)*. Sorry. There's only one crown.
 
+## Magic
+
+Right-click → **Magic**, and he puts on a wizard hat, waves a wand, and casts a spell:
+
+| Spell | What happens |
+|---|---|
+| Starfall | stars rain down around him |
+| Teleport | poof! He vanishes and floats down somewhere else on your screen |
+| Levitate | he floats up and drifts gently back down |
+| Rainbow | he cycles through every colour for a few seconds |
+| Hat trick | a surprise hat for 15 seconds |
+| Turn into a frog | it backfires. Ribbit. (wears off after a few seconds) |
+
+*Surprise me!* picks one at random. With *Do magic on his own* ticked he'll cast now and then by himself (more often while he's wearing the wizard hat).
+
+## Time out
+
+Being a bit much? Right-click → **Time out...**, optionally type what he did, and pick 1, 5 or 15 minutes.
+
+- He sits in a little cell in a striped jumpsuit, with a countdown on the sign. No hats, no magic, no hopping on your windows.
+- **He reflects.** Every so often a thought bubble shows what he's thinking about: what you told him he did, or what he remembers doing lately ("I jumped on your Chrome window 3 times. Maybe I was in the way.").
+- Restarting him doesn't get him out early.
+- Right-click to *Let him out* early or *Add 5 minutes*.
+- **He comes out better.** He makes a promise based on what he reflected on, and goes on best behaviour for a while (at least 10 minutes) with a halo: no hopping onto windows, no app comments, no auto-magic, no babble, and only the sounds that matter (Claude alerts, finishes, commits).
+
 ## Sounds
 
 Every sound is synthesized when he starts, so there are no sound files.
@@ -36,6 +61,9 @@ Every sound is synthesized when he starts, so there are no sound files.
 | Ta-da | Claude finished |
 | Bwip | New Claude task |
 | Coin | New git commit |
+| Rising chime, sparkle, poof, ribbit | Casting a spell |
+| Clank, sad trombone | Sent to time-out |
+| Freedom fanfare, halo chime | Let out of time-out |
 | Babble | He talks (turn off with *Talking blips*) |
 | Boop, purr, wheee, thud, dizzy, yawn | Click, pet, pick up, throw, throw too hard, wake up |
 
@@ -49,7 +77,7 @@ Turn sounds off with right-click → *Sounds*.
 | Double-click | status report (project, git, what Claude is up to) |
 | Drag | picks him up; let go mid-swing to throw him |
 | Wiggle the mouse over him | petting ♥ |
-| Right-click | menu: hats, project folder, sounds, size, nap, start with Windows, quit |
+| Right-click | menu: hats, magic, time out, project folder, settings, size, nap, quit |
 | Click a speech bubble | dismisses it |
 
 ## Make him say things
