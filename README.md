@@ -62,18 +62,31 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47823/say -ContentType 'app
 
 ### Optional: instant "Claude needs you" alerts
 
-The log watcher already notices questions and plans right away, but it can only guess at permission prompts (after about 30 seconds). For an instant alert, add this hook to `~/.claude/settings.json`:
+The log watcher already notices questions and plans right away, but it can only guess at permission prompts (after about 30 seconds). For an instant alert, add this hook to `~/.claude/settings.json` (merge it with any `hooks` you already have):
 
 ```json
 {
   "hooks": {
     "Notification": [
-      { "hooks": [ { "type": "command",
-        "command": "curl -s -m 2 -X POST http://127.0.0.1:47823/hook -H \"Content-Type: application/json\" --data-binary @-" } ] }
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 2 --noproxy 127.0.0.1 -o /dev/null -X POST http://127.0.0.1:47823/hook -H \"Content-Type: application/json\" --data-binary @- || true",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }
 ```
+
+- The `matcher` limits it to permission prompts and MCP input requests. Clawd already plays his finish sound when Claude is done, so the "waiting for your input" nudge is left out.
+- `-o /dev/null` drops Clawd's reply, so Claude Code doesn't try to read it as hook output.
+- `|| true` keeps it silent when Clawd isn't running.
+- On Windows, Claude Code runs hooks in Git Bash, which comes with `curl`.
 
 ## Files
 
