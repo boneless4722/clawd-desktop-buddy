@@ -5,3 +5,9 @@ clawd.log
 owner.key
 *.key
 __pycache__/
+
+# build output (see build.ps1)
+.build-venv/
+build/
+dist/
+*.spec

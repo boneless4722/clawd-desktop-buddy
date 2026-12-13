@@ -4,8 +4,19 @@ A tiny orange pixel critter who lives on top of your windows, walks around, wear
 
 ![Clawd's poses, hats, magic and time-out](clawd-poses.png)
 
-**Start him:** double-click `clawd.pyw` (no console window). Needs only Python 3 on Windows: nothing to install.
+## Download
+
+**[⬇ Download Clawd.exe](https://github.com/boneless4722/clawd-desktop-buddy/releases/latest/download/Clawd.exe)** (Windows 10 or 11, about 13 MB). No install and no Python needed: save it anywhere and double-click it.
+
+The first time, Windows may say **"Windows protected your PC"**. That's because Clawd isn't code-signed (signing costs money every year), not because anything is wrong. Click **More info → Run anyway**. You can check the download matches the release by comparing its SHA-256 (in PowerShell: `Get-FileHash Clawd.exe`) with the one listed on the [release page](https://github.com/boneless4722/clawd-desktop-buddy/releases/latest).
+
+**Want him to start with Windows?** Right-click him → Settings → *Start with Windows*.
 **Stop him:** right-click him → Quit.
+**Uninstall:** untick *Start with Windows*, quit him, delete `Clawd.exe`, and delete the `%APPDATA%\Clawd` folder (his settings).
+
+### Or run the Python version
+
+Have Python 3 installed? Download `clawd.pyw` (or the `-python.zip` from the [releases](https://github.com/boneless4722/clawd-desktop-buddy/releases)) and double-click it. It runs without a console window and needs nothing else installed.
 
 ## What he does
 
@@ -119,9 +130,17 @@ The log watcher already notices questions and plans right away, but it can only 
 ## Files
 
 - `clawd.pyw`: the whole app
-- `clawd-config.json`: your settings (created when you change one; not in git)
-- `clawd.log`: errors, if any
+- `clawd-config.json`: your settings (created when you change one). Kept in `%APPDATA%\Clawd` for `Clawd.exe`, or next to `clawd.pyw` for the Python version.
+- `clawd.log`: errors, if any (same folder as the settings)
 - `python clawd.pyw --preview sheet.png` renders every pose and hat to an image
+
+## Build Clawd.exe yourself
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+It needs Python 3. It installs [PyInstaller](https://pyinstaller.org) into a private `.build-venv` folder (not your main Python), draws the icon from Clawd's own pixel art, and puts `Clawd.exe` and the Python zip in `dist\`, with their SHA-256 hashes.
 
 ---
 

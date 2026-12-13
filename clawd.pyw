@@ -35,8 +35,17 @@ from collections import Counter
 from tkinter import filedialog
 from tkinter import font as tkfont
 
-APP_DIR = pathlib.Path(__file__).resolve().parent
-SCRIPT_PATH = pathlib.Path(__file__).resolve()
+__version__ = '1.0.0'
+FROZEN = bool(getattr(sys, 'frozen', False))  # running as the packaged Clawd.exe
+if FROZEN:
+    # the .exe unpacks itself to a temporary folder, so keep settings in the user's AppData instead
+    APP_DIR = pathlib.Path(os.environ.get('APPDATA') or pathlib.Path.home()) / 'Clawd'
+    APP_DIR.mkdir(parents=True, exist_ok=True)
+    SCRIPT_PATH = pathlib.Path(sys.executable).resolve()
+else:
+    # running from clawd.pyw: settings live next to the script (handy for a portable copy)
+    APP_DIR = pathlib.Path(__file__).resolve().parent
+    SCRIPT_PATH = pathlib.Path(__file__).resolve()
 CONFIG_PATH = APP_DIR / 'clawd-config.json'
 LOG_PATH = APP_DIR / 'clawd.log'
 CREATE_NO_WINDOW = 0x08000000
@@ -1079,11 +1088,14 @@ def set_autostart(on):
         except FileNotFoundError:
             pass
         return True
-    pyw = pathlib.Path(sys.executable).with_name('pythonw.exe')
-    env = dict(os.environ, CLAWD_LNK=str(lnk), CLAWD_EXE=str(pyw if pyw.exists() else sys.executable),
-               CLAWD_SCRIPT=str(SCRIPT_PATH), CLAWD_DIR=str(APP_DIR))
+    if FROZEN:  # Clawd.exe: the shortcut just runs the .exe
+        exe, args, workdir = SCRIPT_PATH, '', SCRIPT_PATH.parent
+    else:  # clawd.pyw: run it with pythonw so there's no console window
+        pyw = pathlib.Path(sys.executable).with_name('pythonw.exe')
+        exe, args, workdir = (pyw if pyw.exists() else sys.executable), f'"{SCRIPT_PATH}"', APP_DIR
+    env = dict(os.environ, CLAWD_LNK=str(lnk), CLAWD_EXE=str(exe), CLAWD_ARGS=args, CLAWD_DIR=str(workdir))
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:CLAWD_LNK);"
-          "$s.TargetPath=$env:CLAWD_EXE;$s.Arguments='\"'+$env:CLAWD_SCRIPT+'\"';"
+          "$s.TargetPath=$env:CLAWD_EXE;$s.Arguments=$env:CLAWD_ARGS;"
           "$s.WorkingDirectory=$env:CLAWD_DIR;$s.Description='Clawd desktop buddy';$s.Save()")
     try:
         r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps], env=env,
@@ -1240,6 +1252,11 @@ class Clawd:
         self.root.withdraw()
         self.root.title('Clawd')
         self.root.report_callback_exception = lambda *exc: log.error('Tk error', exc_info=exc)
+        try:  # his face on the time-out window and any dialogs, instead of the Tk feather
+            self._icons = [render_pose(dict(eyes='happy'), n) for n in (2, 4)]
+            self.root.iconphoto(True, *self._icons)
+        except tk.TclError:
+            pass
         self.k = max(1.0, self.root.winfo_fpixels('1i') / 96.0)
         self.events = queue.Queue()
         self.own_pid = os.getpid()
@@ -2986,7 +3003,46 @@ def preview(path):
     root.destroy()
 
 
+def make_icon(path):
+    """Write the app icon (Clawd in his wizard hat) as a Windows .ico with several sizes."""
+    import struct
+    root = tk.Tk()
+    root.withdraw()
+    rows, dx = HATS['wizard'][1], HATS['wizard'][2]
+    bx0, by0, bx1, _ = BODY_RECTS['normal']
+    hat_gx = (bx0 + bx1 + 1) / 2 + dx - len(rows[0]) / 2
+    hat_gy = by0 + 1 - len(rows)          # negative: the hat pokes out above his sprite
+    top = min(0, hat_gy)
+    art_w, art_h = GW, GH - top           # in sprite pixels
+    pngs = []
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    for size in (256, 128, 64, 48, 32):
+        s = max(1, int(size * 0.94) // max(art_w, art_h))
+        ox, oy = (size - art_w * s) // 2, (size - art_h * s) // 2
+        img = tk.PhotoImage(width=size, height=size)
+        body = render_pose(dict(eyes='happy'), s)
+        hat = make_hat_image('wizard', s)
+        img.tk.call(img, 'copy', body, '-to', ox, oy + (-top) * s)
+        img.tk.call(img, 'copy', hat, '-to', int(ox + hat_gx * s), oy + (hat_gy - top) * s)
+        f = tmp / f'{size}.png'
+        img.write(str(f), format='png')
+        pngs.append((size, f.read_bytes()))
+    root.destroy()
+    offset = 6 + 16 * len(pngs)
+    out = [struct.pack('<HHH', 0, 1, len(pngs))]
+    for size, data in pngs:
+        out.append(struct.pack('<BBBBHHII', size % 256, size % 256, 0, 0, 1, 32, len(data), offset))
+        offset += len(data)
+    out += [data for _, data in pngs]
+    pathlib.Path(path).write_bytes(b''.join(out))
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--version':
+        print(f'Clawd {__version__}')
+        return
+    if len(sys.argv) > 2 and sys.argv[1] == '--icon':
+        return make_icon(sys.argv[2])
     try:
         if LOG_PATH.exists() and LOG_PATH.stat().st_size > 512_000:
             LOG_PATH.unlink()
