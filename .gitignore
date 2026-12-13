@@ -1,0 +1,7 @@
+# personal stuff that never goes on GitHub
+clawd-config.json
+clawd-config.tmp
+clawd.log
+owner.key
+*.key
+__pycache__/

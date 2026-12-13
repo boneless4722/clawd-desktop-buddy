@@ -1,0 +1,87 @@
+# Clawd: your little desktop buddy
+
+A tiny orange pixel critter who lives on top of your windows, walks around, wears hats, and tells you (out loud, with little chiptune noises) when your Claude Code session needs you or is done.
+
+![Clawd's poses and hats](clawd-poses.png)
+
+**Start him:** double-click `clawd.pyw` (no console window). Needs only Python 3 on Windows: nothing to install.
+**Stop him:** right-click him → Quit.
+
+## What he does
+
+- **Lives on your windows.** He walks along the taskbar and the top edges of your app windows, rides along when you drag a window, and falls off when it closes, minimizes, maximizes or gets covered.
+- **Hops onto the app you switch to** (sometimes), and comments on it.
+- **Follows Claude Code.** He reads your session logs in `~/.claude/projects` and tells you when:
+  - a new task starts
+  - Claude is working (a little "..." thought bubble floats over his head)
+  - Claude **needs you**: a question, a plan, or a permission prompt. A red bubble, an alert sound, and a "!" over his head until you deal with it.
+  - Claude **finishes**: a ta-da sound, a happy hop, and the first sentence of Claude's answer
+- **Watches a project folder** (right-click → Watch a project folder): file saves, new git commits (with a coin sound), uncommitted-change reminders.
+- **Looks after you.** He falls asleep when you're away, says welcome back, and suggests a stretch after 90 minutes.
+- **Hides during fullscreen** games and videos.
+
+## Hats
+
+Right-click → Hats: party hat, beanie, top hat, cap, wizard hat, Santa hat, flower.
+
+There is also a **crown**. It belongs to the person who made Clawd, and only them. It's locked to a secret key on their computer, so for everyone else it shows up as *Crown ♛ (owner only)*. Sorry. There's only one crown.
+
+## Sounds
+
+Every sound is synthesized when he starts, so there are no sound files.
+
+| Sound | When |
+|---|---|
+| Two-tone alert | Claude needs you (question, plan, permission) |
+| Ta-da | Claude finished |
+| Bwip | New Claude task |
+| Coin | New git commit |
+| Babble | He talks (turn off with *Talking blips*) |
+| Boop, purr, wheee, thud, dizzy, yawn | Click, pet, pick up, throw, throw too hard, wake up |
+
+Turn sounds off with right-click → *Sounds*.
+
+## Controls
+
+| Do this | He does |
+|---|---|
+| Click | hops, says hi |
+| Double-click | status report (project, git, what Claude is up to) |
+| Drag | picks him up; let go mid-swing to throw him |
+| Wiggle the mouse over him | petting ♥ |
+| Right-click | menu: hats, project folder, sounds, size, nap, start with Windows, quit |
+| Click a speech bubble | dismisses it |
+
+## Make him say things
+
+He listens on `http://127.0.0.1:47823`, on your machine only. It refuses requests from web pages.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47823/say -ContentType 'application/json' -Body '{"text":"Build passed!","title":"CI"}'
+```
+
+### Optional: instant "Claude needs you" alerts
+
+The log watcher already notices questions and plans right away, but it can only guess at permission prompts (after about 30 seconds). For an instant alert, add this hook to `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      { "hooks": [ { "type": "command",
+        "command": "curl -s -m 2 -X POST http://127.0.0.1:47823/hook -H \"Content-Type: application/json\" --data-binary @-" } ] }
+    ]
+  }
+}
+```
+
+## Files
+
+- `clawd.pyw`: the whole app
+- `clawd-config.json`: your settings (created when you change one; not in git)
+- `clawd.log`: errors, if any
+- `python clawd.pyw --preview sheet.png` renders every pose and hat to an image
+
+---
+
+Fan-made and unofficial: not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
